@@ -258,7 +258,7 @@ async function meet(){const id=++run,on=()=>id===run;stage();$('back').hidden=tr
  await say('callme');if(!on())return;const f=cap(await typed('Give me a name'));mem.friend[who]=FR[who]=f;$('nm').textContent=f;me(f+'!');move(who,'thanks');await say('love');if(!on())return;
  await say('why');if(!on())return;mem.why=await pickSay(['English for work','English for everyday life','Both']);save();if(!on())return;move(who,'thanks');await say('ready');if(on())home()}
 
-function film(){only('film');const v=$('vid');if(!v.src.includes(who+'.mp4')){v.poster='cover.jpg';v.src='film-'+who+'.mp4'}v.currentTime=0;play(who,'watch',1,()=>{if(!$('film').hidden)v.play().catch(()=>{})})}
+function film(){only('film');const v=$('vid');if(!v.src.includes(who+'.mp4')){v.poster='cover.jpg';v.src='film-'+who+'.mp4?v=2'}v.currentTime=0;play(who,'watch',1,()=>{if(!$('film').hidden)v.play().catch(()=>{})})}
 $('vid').onplay=()=>hush();const watched=()=>{$('vid').pause();mem.step=Math.max(mem.step,1);save();home()};$('vd').onclick=watched;
 
 const ea=new Audio();let erep=true,eslow=false,eh=0,epv=0,elast=-1;ea.preservesPitch=true;
