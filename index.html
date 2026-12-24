@@ -52,6 +52,17 @@ h1{margin:0;font-size:clamp(28px,4.4vw,52px);line-height:1.05;letter-spacing:-.0
 .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 32px;min-height:88px}.bar p{margin:0;color:#3a4260}.main:disabled{background:#c9d0e6;color:#4a5270;cursor:default}
 @media(max-width:600px) and (orientation:portrait){.two{grid-template:repeat(2,minmax(0,1fr))/1fr}.p>svg{height:97%}}@media(max-width:600px){#pick header{padding:8px 16px;gap:12px}.bar{padding:12px 16px}.bar p{display:none}.bar .main{width:100%}.say{left:10px;top:12px;padding:9px 13px}.chk{right:10px;top:10px}}
 </style>
+<style>
+#wel{position:fixed;inset:0;z-index:50;background:var(--w);color:var(--n);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,3.4vh,34px);padding:20px;overflow:auto;transition:transform .5s cubic-bezier(.6,0,.3,1)}#wel.bye{transform:translateY(-100%)}
+#wel .lg{position:relative;width:min(74vw,46vh,440px);aspect-ratio:671/606;flex:none;animation:drop .8s cubic-bezier(.3,1.4,.5,1) both}#wel .lg img{position:absolute;inset:0;width:100%;height:100%}
+#wel .lg img:nth-child(1){clip-path:polygon(12.4% 0,84% 0,84% 39%,74% 53%,74% 66%,100% 66%,100% 100%,0 100%,0 55%,12.4% 55%)}
+#wel .lg img:nth-child(2){clip-path:inset(39% 88% 45% 0);transform-origin:12% 48%;animation:zap 1.3s 1s infinite}#wel .lg img:nth-child(3){clip-path:polygon(84% 39%,100% 39%,100% 55%,74% 55%,74% 48%);transform-origin:74% 48%;animation:zap 1.3s 1.2s infinite}
+#wel h1{font-size:clamp(54px,15vw,112px);line-height:1;text-align:center;color:var(--b)}#wel h1.s{font-size:clamp(38px,9vw,76px)}#wel h1 span{display:inline-block;white-space:pre;animation:let .6s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(.5s + var(--i)*.07s)}
+#wel p{margin:0;font-size:clamp(19px,2.6vw,25px);font-weight:600;text-align:center;animation:up .5s 1.2s both}#wel .main{min-width:min(74vw,300px);min-height:64px;font-size:23px;animation:up .5s 1.4s both}
+@keyframes drop{0%{transform:translateY(-60vh) rotate(-12deg)}100%{transform:none}}@keyframes let{0%{opacity:0;transform:translateY(50px) scale(.4) rotate(-20deg)}100%{opacity:1;transform:none}}@keyframes up{0%{opacity:0;transform:translateY(16px)}100%{opacity:1;transform:none}}@keyframes zap{0%,60%,100%{transform:none;opacity:1}70%{transform:scale(1.35);opacity:.35}80%{transform:scale(1.1);opacity:1}88%{opacity:.4}}
+@media(max-height:480px){#wel{gap:8px}#wel h1{font-size:44px}#wel .lg{width:38vh}#wel .main{min-height:50px}}
+</style>
+<section id="wel" aria-label="Welcome"><div class="lg"><img src="i/logo.png" alt="Eazy Englizy"><img src="i/logo.png" alt=""><img src="i/logo.png" alt=""></div><h1 id="wt"></h1><p id="ws">Speak English. No fear.</p><button class="main" id="wgo">Start</button></section>
 <section id="pick" class="scr"><header><img src="i/logo.png" alt="Eazy Englizy"><h1>Who do you wanna talk to?</h1></header>
 <div class="two" id="two"><button class="p him" id="him" aria-label="Pick him"><span class="say">Yes! Yes! Pick me!</span></button><button class="p her" id="her" aria-label="Pick her"><span class="say">Yes! Yes! Pick me!</span></button></div>
 <div class="bar"><p>Tap to hear them. You can change this later.</p><button class="main" id="ok" disabled>Confirm</button></div></section>
@@ -235,6 +246,8 @@ function tellScene(n){if(tr){tr.abort();tr=null}$('tt').textContent='Part '+(n+1
   s.onend=()=>{base+=' '+(s._t||'');if(tr===s){try{s.start();return}catch(_){tr=null}}if(got.size<need){h.className='';h.innerHTML=MIC+'Tap and say the other lines';play(who,'part')}}
   ;s.start()}}
 // allowing the microphone reloads the page, so come back to the same step
-if(keep('ez-mic')==='1'&&['him','her'].includes(keep('ez-who'))){who=keep('ez-who');keep('ez-mic','');micCheck()}else if(mem.name&&['him','her'].includes(keep('ez-who')||mem.who)){who=keep('ez-who')||mem.who;home()}
+const others=()=>document.querySelectorAll('body>section:not(#wel)');function welcome(next){const t=mem.name?'Welcome back, '+mem.name+'!':'Welcome!',h=$('wt');h.setAttribute('aria-label',t);h.classList.toggle('s',!!mem.name);let n=0;t.split(' ').forEach((w,k)=>{if(k)h.append(' ');const g=document.createElement('span');g.style.animation='none';g.ariaHidden='true';for(const c of w){const s=document.createElement('span');s.textContent=c;s.style.setProperty('--i',n++);g.append(s)}h.append(g)});if(mem.name)$('ws').textContent="Let's keep talking.";
+ others().forEach(s=>s.inert=true);$('wgo').onclick=()=>{others().forEach(s=>s.inert=false);$('wel').classList.add('bye');setTimeout(()=>$('wel').hidden=true,520);if(next)next()}}
+if(keep('ez-mic')==='1'&&['him','her'].includes(keep('ez-who'))){who=keep('ez-who');keep('ez-mic','');$('wel').hidden=true;micCheck()}else if(mem.name&&['him','her'].includes(keep('ez-who')||mem.who)){who=keep('ez-who')||mem.who;home();welcome(home)}else welcome()
 for(const w of['him','her'])for(const[n]of COL[w])new Image().src=`i/${w}-${n}.webp`;
 }</script></body></html>
