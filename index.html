@@ -150,7 +150,7 @@ const HR='<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><pa
 const MIC='<svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.500" y="2" width="7" height="12" rx="3.500" fill="currentColor"/><path d="M5 11A7 7 0 0 0 19 11M12 18V22M8.500 22H15.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
 // Every spoken line of a scene, with its sound, in one file per friend
-async function load(id){const key=who+'-'+id,w=who;if(!got[key])got[key]=fetch('v/'+key+'.json?v=3').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{for(const k in j){const c=j[k],b=atob(c.a),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);URLS[w+'-'+k]=URL.createObjectURL(new Blob([u],{type:'audio/mpeg'}));ENV[w+'-'+k]=[...c.e].map(Number);LINES[k]=c.l;if(c.by)BY[k]=c.by}}).catch(e=>{delete got[key];throw e});return got[key]}
+async function load(id){const key=who+'-'+id,w=who;if(!got[key])got[key]=fetch('v/'+key+'.json?v=4').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{for(const k in j){const c=j[k],b=atob(c.a),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);URLS[w+'-'+k]=URL.createObjectURL(new Blob([u],{type:'audio/mpeg'}));ENV[w+'-'+k]=[...c.e].map(Number);LINES[k]=c.l;if(c.by)BY[k]=c.by}}).catch(e=>{delete got[key];throw e});return got[key]}
 const hush=()=>{seq++;snd.pause();cur=null};
 const len=(k,r=1)=>(ENV[who+'-'+k]||[]).length*50/r;
 const say=k=>new Promise(r=>{let f=0;const go=()=>{if(!f){f=1;r()}};voice(k,go);setTimeout(go,len(k)+1500)});
@@ -242,9 +242,12 @@ async function pickSay(T){let miss=0;for(;;){const h=await listen('Tap and say o
 const enter=()=>!mem.name?meet():mem.friend[who]?home():nameMe();
 async function nameMe(){const id=++run,on=()=>id===run;stage();$('back').hidden=false;try{await load('all')}catch(_){home();return}
  await say('callme');if(!on())return;const f=cap(await typed('Give me a name'));if(!on())return;mem.friend[who]=FR[who]=f;save();$('nm').textContent=f;me(f+'!');move(who,'thanks');await say('love');if(on())home()}
+const mood=t=>{t=words(t).join(' ');if(/could be better|cant complain|no problem|no worries/.test(t))return'ok';const no='(?:not|dont|isnt|aint|never|no)(?: (?!im\\b)\\w+){0,3}? ';if(new RegExp(no+'(?:bad|terrible)\\b').test(t)&&!/very sad|tired|sick/.test(t))return'ok';if(/\b(sick|ill|flu|fever|headache|hurts?|pain|cold)\b/.test(t)&&!/not (sick|ill)/.test(t))return'sick';if(/\b(tired|sleepy|exhausted|busy|long day|no sleep|slept|sleep)\b/.test(t)&&!/not (so |very |really )?(tired|sleepy|busy)/.test(t))return'tired';
+ if(new RegExp(no+'(?:good|well|great|okay|ok|fine|happy|nice)\\b').test(t)||/\b(bad|sad|terrible|awful|horrible|down|upset|angry|worried|stressed|stress|depressed|lonely|unhappy|worse|worst|hard|rough|problems?)\b/.test(t))return'bad';if(/\b(good|great|fine|happy|well|amazing|awesome|perfect|excellent|wonderful|fantastic|excited|nice|better|best|cool)\b/.test(t))return'good';if(/\b(ok|okay|so so|alright|all right|normal|usual)\b/.test(t))return'ok';return null};
+async function howAreYou(){const T=["I'm good",'Not bad',"I'm tired",'Not so good'];for(;;){const h=await listen('Tap and say how you feel',d=>{$('q').className='ops'+(TAP?' tap':'');for(const t of T){const c=card(t,null,{tap:()=>d([t])});c.querySelector('.hr').hidden=true;$('q').append(c)}});if(h===false)continue;me(cap(h[0]));for(const x of h){const m=mood(x);if(m)return m}return'any'}}
 async function meet(){const id=++run,on=()=>id===run;stage();$('back').hidden=true;try{await load('all')}catch(_){home();return}
- move(who,'yes');await say('going');if(!on())return;await pickSay(["I'm good","Not bad","I'm tired"]);if(!on())return;
- await say('name');if(!on())return;mem.name=cap(await typed('Type your name'));me("I'm "+mem.name+'.');move(who,'yes');await say('nice');if(!on())return;
+ move(who,'yes');await say('going');if(!on())return;const m=await howAreYou();if(!on())return;if(m==='good'||m==='ok')move(who,'yes');await say('m-'+m);if(!on())return;
+ await say('name2');if(!on())return;mem.name=cap(await typed('Type your name'));me("I'm "+mem.name+'.');move(who,'yes');await say('nice');if(!on())return;
  await say('callme');if(!on())return;const f=cap(await typed('Give me a name'));mem.friend[who]=FR[who]=f;$('nm').textContent=f;me(f+'!');move(who,'thanks');await say('love');if(!on())return;
  await say('why');if(!on())return;mem.why=await pickSay(['English for work','English for everyday life','Both']);save();if(!on())return;move(who,'thanks');await say('ready');if(on())home()}
 
