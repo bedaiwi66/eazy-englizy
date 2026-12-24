@@ -150,7 +150,7 @@ const HR='<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><pa
 const MIC='<svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.500" y="2" width="7" height="12" rx="3.500" fill="currentColor"/><path d="M5 11A7 7 0 0 0 19 11M12 18V22M8.500 22H15.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
 // Every spoken line of a scene, with its sound, in one file per friend
-async function load(id){const key=who+'-'+id,w=who;if(!got[key])got[key]=fetch('v/'+key+'.json?v=5').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{for(const k in j){const c=j[k],b=atob(c.a),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);URLS[w+'-'+k]=URL.createObjectURL(new Blob([u],{type:'audio/mpeg'}));ENV[w+'-'+k]=[...c.e].map(Number);LINES[k]=c.l;if(c.by)BY[k]=c.by}}).catch(e=>{delete got[key];throw e});return got[key]}
+async function load(id){const key=who+'-'+id,w=who;if(!got[key])got[key]=fetch('v/'+key+'.json?v=6').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{for(const k in j){const c=j[k],b=atob(c.a),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);URLS[w+'-'+k]=URL.createObjectURL(new Blob([u],{type:'audio/mpeg'}));ENV[w+'-'+k]=[...c.e].map(Number);LINES[k]=c.l;if(c.by)BY[k]=c.by}}).catch(e=>{delete got[key];throw e});return got[key]}
 const hush=()=>{seq++;snd.pause();cur=null};
 const len=(k,r=1)=>(ENV[who+'-'+k]||[]).length*50/r;
 const say=k=>new Promise(r=>{let f=0;const go=()=>{if(!f){f=1;r()}};voice(k,go);setTimeout(go,len(k)+1500)});
