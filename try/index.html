@@ -298,7 +298,7 @@ const IC={"home": "<path d=\"M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1
 const mem={name:'',friend:{},step:0,n:0,favor:0,scene:0};try{Object.assign(mem,JSON.parse(localStorage.getItem('ez-try')||'{}'))}catch(_){}const save=()=>{try{localStorage.setItem('ez-try',JSON.stringify(mem))}catch(_){}};for(const w in mem.friend)FR[w]=mem.friend[w];
 // progress is kept for each story
 mem.cur=mem.cur||0;mem.ps=mem.ps||[{step:mem.step||0,n:mem.n||0,scene:mem.scene||0}];const pr=()=>mem.ps[mem.cur]||(mem.ps[mem.cur]={step:0,n:0,scene:0});for(const k of['step','n','scene']){delete mem[k];Object.defineProperty(mem,k,{get:()=>pr()[k],set:v=>{pr()[k]=v},enumerable:false})}
-const open2=i=>!i||(mem.ps[i-1]&&mem.ps[i-1].step>3),newDay=()=>{if(mem.day!==today()){mem.day=today();for(const q of mem.ps)if(q)q.n=0;save()}};
+const open2=i=>!!SD[i]||(mem.ps[i-1]&&mem.ps[i-1].step>3),newDay=()=>{if(mem.day!==today()){mem.day=today();for(const q of mem.ps)if(q)q.n=0;save()}};
 const cs=()=>SD[mem.cur],loadS=async()=>{await load('all');if(cs().k)await load(cs().id)};
 const today=()=>new Date().toLocaleDateString('en-CA');
 const STEPS=[['Watch','See the whole story',()=>film()],['Listen','10 times a day, any time',()=>ear()],['Finish the lines','',()=>heroStep()],['Tell the story','Say it by heart',()=>tellStep()]];
