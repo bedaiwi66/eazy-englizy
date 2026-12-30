@@ -296,7 +296,7 @@ const MIC='<svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><r
 async function load(id){const key=who+'-'+id,w=who;if(!got[key])got[key]=fetch((/^(all|count|order2|home|friend)$/.test(id)?'s1b/v/':'v/')+key+'.json?v=10').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{for(const k in j){const c=j[k],b=atob(c.a),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);URLS[w+'-'+k]=URL.createObjectURL(new Blob([u],{type:'audio/mpeg'}));ENV[w+'-'+k]=[...c.e].map(Number);LINES[k]=c.l;if(c.by)BY[k]=c.by}}).catch(e=>{delete got[key];throw e});return got[key]}
 const hush=()=>{seq++;snd.pause();cur=null};
 const len=(k,r=1)=>(ENV[who+'-'+k]||[]).length*50/r;
-const say=k=>new Promise(r=>{let f=0;const go=()=>{if(!f){f=1;r()}};voice(k,go);setTimeout(go,len(k)+1500)});
+const say=k=>new Promise(r=>{if(!ENV[who+'-'+k]&&!LINES[k]){const p=document.createElement('p');p.className='v t';p.textContent=k.replace(/^\w[\w-]*[:|]/,'');$('log').append(p);$('log').scrollTop=1e6;setTimeout(r,1500);return}let f=0;const go=()=>{if(!f){f=1;r()}};voice(k,go);setTimeout(go,len(k)+1500)});
 const model=(k,r=.8)=>new Promise(d=>{let f=0;const go=()=>{if(!f){f=1;d()}};play(who,k,r,go);setTimeout(go,len(k,r)+900)});
 
 // Understanding what was said
@@ -358,7 +358,7 @@ function card(text,ic,o={}){const d=document.createElement('div');d.className='o
 
 async function scene(e,quick){const id=++run,on=()=>id===run,w=who;stage(e);done.add(e.id);$('back').hidden=false;if(e.w)hats(e.w);
  const prop=n=>{n=gx(n);if(typeof n!=='number')return;const p=$('prop');p.className='';void p.offsetWidth;p.innerHTML=n<0?'':icon(n);p.className='pop'};
- try{await Promise.all([load('all'),load(e.id)])}catch(_){if(on()){const m=document.createElement('p');m.textContent='The sound did not load. Go back and try again.';$('log').append(m)}return}
+ try{await Promise.all([load('all'),load('sc-'+e.id)])}catch(_){if(on()){const m=document.createElement('p');m.textContent='The sound did not load. Go back and try again.';$('log').append(m)}return}
  if(!on())return;move(w,'yes');await say('wait');if(!on())return;prop(e.i);
  let bad=false,first=true;
  // show something to say, wait for the voice
